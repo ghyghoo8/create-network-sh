@@ -1,5 +1,7 @@
 # Vultr MCP 入口生产回执 · 2026-12-07
 
+**当前状态（北京时间 14:21）**：Vultr 已拆除 ngrok。五个后端均由自有域名提供 HTTPS；生产配置及拆后回执见[最终验收](#final-acceptance)。
+
 北京时间 10:26，`headscale-ingress.service` 载入第一批公网路由。公开域名为 `mcp.aojiang.online`，A 记录和 VPS 网卡地址同为 `202.182.105.127`。本轮经已有 EasyTier SSH 别名 `vps-herdr` 管理。部署、服务依赖与恢复操作见[入口部署手册](README.md)。
 
 ## 第一批加载的文件
@@ -72,3 +74,19 @@ Multica 的生产基址已切至 `https://mcp.aojiang.online/multica-backend`，
 Windows 定向审计还发现 `%USERPROFILE%\.multica\decision-loop\config.json` 的恢复 URL 和两个 Hermes 活动 profile 文件使用旧域，均已原位更新。win-work 共复读八份已迁文件；另核服务、计划任务、启动注册、持久环境、守护配置、五个 DSH profile 和恢复程序。Mac 的 Multica 同名恢复配置亦已原位更新。两端恢复配置均只改一个 URL。在途角色未因本轮检查重启。Windows DSH 登录流程已在新域发现 `get_decision`；另一 SSH 登录上下文的业务读取止于 Windows DPAPI 解密，此项仍需正常角色会话的实读回执。
 
 腾讯唯一工作区的 32 类、245 条活动配置及关联，经复查未命中旧域。范围包括平台 Skill、角色覆盖、工作流、自动化、集成、运行时及工作区 MCP。腾讯和 Mac 的生效配置、容器和宿主入口另行检查，备份、历史 Run 和凭据缓存保留历史。私有插件以新 App ID 重建。信箱和共享 Decision 的 Skill 已分别与原 1.0.2、1.0.6 历史发行逐字对照。
+
+<a id="final-acceptance"></a>
+
+## 旧入口拆除与最终验收
+
+拆除前，公子通过原 Web 身份读到了 Decision 审阅项目。受管验收程序也按原登录流程读回项目和登记详情并注销。win-work 的原 DSH 共享 OAuth 客户端从新域实读历史决定；现役角色的专用回环监听通过 EasyTier SSH 直达 Vultr 的 Decision 端口。Multica 的 GitHub 刷新令牌一度失效。原云端 App 重新授权后，返回登记实例和同一张 CLOU-129，才开始切换。
+
+- Caddy 候选用实际 v2.11.7 校验。对照适配后的 JSON，归一化自动生成的路由组编号后，TCP 80/443 的服务定义与切换前相同。以 SIGUSR1 重载后，回环 19080 消失。生产 Caddyfile 的 SHA-256 为 `3686642678e3d0bcb8d362469e1184e80b3d8bef3d17897cfa59cc70685cb413`，与仓库文件一致。
+- 关闭并移除 `ngrok.service` 的自启，用原网关的 `--ngrok-only` 停止 ngrok PID 1593965，再原位安装只管理 Python 后端的启停脚本。重复执行新启动脚本复用 Gitee 原 PID 2667645。Headscale 的旧生产重建入口已换为退役提示，旧隧道补丁程序已移除。
+- 卸载 `ngrok 3.39.11`，清除本机两个 ngrok 凭据文件、专属 APT 源和签名文件、对应软件包索引及隧道日志。复查进程和二进制均不存在，systemd 报 `LoadState=not-found`，4040 和 19080 均无监听。SSH TCP 22、Caddy TCP 80/443、Hysteria UDP 443 和五个回环应用端口均正常。
+- Decision 的活动 Host/Origin 白名单已移除旧值并重启验证。Gitee 的生产源文件只允许新域名。为保存现有 OAuth 会话，Gitee 进程沿用原 PID；内存中原有的额外 Host 条目将在下次正常重启时移除。该进程仅绑定回环，旧公网代理入口已撤。
+- Mac 从公网验证五个 MCP 的 TLS、匿名 401、指向新域的挑战和两类 200 发现文档。审阅页、CSS、JS 均为 200，普通根路径、`/key` 和 `/mailbox/ui/` 均为 404。拆后再次完成审阅登录、读取原项目和原登记、注销，注销后为 401。
+- 拆后使用新云端 App 分别读回 Multica 原卡、Task Mailbox 原 job、Decision 原决定、获准 Hindsight bank 及 Gitee 原账号。两条巡查保持暂停。
+- Windows 拆后从新域直连及经原代理访问均通过 TLS 校验，角色回环入口的健康、发现和匿名挑战分别为 200、200、401。另一次共享 DSH 历史决定复读在发出 HTTP 请求前被 SSH 会话的 Windows DPAPI 拒绝（`-2146893813`）。同一客户端拆前已成功读回原决定，拆后业务结果需在正常登录会话中确认。
+
+本回执覆盖 Vultr 和新域接入。从 VPS 移除的两份 ngrok 配置引用同一个 authtoken，其跨主机归属尚未核清。ngrok 账户资源撤销与 GitHub OAuth App 旧回调的清理分别按账户侧证据记录。

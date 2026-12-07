@@ -2,7 +2,7 @@
 
 G8 Gitee 网关提供仓库、文件、分支、提交、PR、issues 和 hooks 等 MCP 工具，通过 GitHub OAuth 验证访问身份。源码、后端启停脚本及部署资料见 [完整部署](完整部署/00_归档索引.md)。
 
-2026-12-07 从 Vultr 读回，Python 后端监听 `127.0.0.1:8765`，迁移期间仍由共享 Caddy 的旧入口转发。新域名路由与 OAuth 客户端以实际验收为准。 [Vultr Caddy 入口](../../ingress/README.md)
+2026-12-07 从 Vultr 读回，Python 后端监听 `127.0.0.1:8765`，共享 Caddy 直接将 `https://mcp.aojiang.online/mcp` 转发至该后端。现行 OAuth 路由和云端只读验收见 [Vultr Caddy 入口](../../ingress/README.md)及[生产回执](../../ingress/production-2026-12-07.md)。
 
 ## 来源与完整性
 

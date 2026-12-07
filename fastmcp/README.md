@@ -8,6 +8,6 @@
 | [Gitee](gitee/README.md) | 原有脱敏参考资料与导入清单；线上配置不由占位模板覆盖 |
 | [Task Mailbox](https://github.com/CF-FE/task-mailbox-mcp) | 唯一维护仓为 `CF-FE/task-mailbox-mcp`；[本目录旧副本](task-mailbox/INTEGRATION.md)仅保留固定来源与部署历史，不承接后续功能或修复 |
 
-共享 Caddy 管理自有域名与迁移期的回环兼容路由。各服务沿用独立的应用认证，客户端逐项验收。 [Vultr Caddy 入口](../ingress/README.md)
+共享 Caddy 在 `mcp.aojiang.online` 直接接收 HTTPS，再按路径转发至各回环服务。各服务沿用独立的应用认证，客户端逐项验收。 [Vultr Caddy 入口](../ingress/README.md)
 
 返回[仓库首页](../README.md)。

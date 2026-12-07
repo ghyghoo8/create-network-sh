@@ -1,6 +1,6 @@
 # Vultr 共享 Caddy 入口
 
-本目录记录 `mcp.aojiang.online` 的现网配置。Vultr 的 `headscale-ingress.service` 运行官方 Caddy `v2.11.7` Linux amd64。公网 HTTPS 按路径向五个回环服务分流。回环入口继续服务过渡期的 ngrok。新一批路由上线后，将生效配置、复验和回退证据同步到这里。
+本目录记录 `mcp.aojiang.online` 的现网配置。Vultr 的 `headscale-ingress.service` 运行官方 Caddy `v2.11.7` Linux amd64，直接接收公网 HTTPS 并按路径转发至五个回环服务。ngrok 及原 TCP `19080` 入口已经退役。部署历程和验收证据见[生产回执](production-2026-12-07.md)。
 
 ## 监听和上游
 
@@ -9,19 +9,17 @@
 | TCP 80 | ACME HTTP-01 验证，普通请求返回 `404` |
 | TCP 443 | `mcp.aojiang.online`，HTTP/1.1 和 HTTP/2 |
 | UDP 443 | 既有 Hysteria。Caddy 的公网监听禁用 HTTP/3 |
-| `127.0.0.1:19080` | 旧入口的共享路由。末尾兜底仅在此监听 |
 | `127.0.0.1:8770` | Multica MCP，上游服务 `multica-backend.service` |
 | `127.0.0.1:8765` | Gitee MCP 使用 `/mcp`、根级 OAuth 和元数据路径 |
 | `127.0.0.1:8766` | Task Mailbox MCP 和 OAuth，另有 POST 观测批次和 GET 原批次回执 |
 | `127.0.0.1:8767` | Hindsight MCP 和 OAuth，以及 POST `/hindsight/api` |
 | `127.0.0.1:8768` | Decision 的共享及 G8 专用连接均用 `/decision-service/mcp`。审阅页、静态文件、v1/v2 业务路由及 Hindsight 通知同用此前缀 |
-| `127.0.0.1:18080` | 旧回环配置保留的 Headscale 上游。当期 Headscale 已停用 |
 
-Caddyfile 中旧域名及回环端口用于重建现场过渡路由。Headscale 是否仍在运行以宿主读回为准。旧入口迁出的每项服务需要按自身部署恢复。公网后端须配置各自的外部 OAuth origin 和回调。第一批 Multica 使用 `https://mcp.aojiang.online/multica-backend` 作为发行方，MCP URL 为其后的 `/mcp`。Caddy 接收到该站点的其他路径时返回 `404`。
+按各服务自己的部署说明配置公网 OAuth origin 和回调。Multica 使用 `https://mcp.aojiang.online/multica-backend` 作为发行方，MCP URL 为其后的 `/mcp`。站点的其余路径返回 `404`。
 
 ## 准备并验证
 
-在目标 Linux amd64 主机使用现有 SSH 管理路径，保留独立 SSH 会话。确认 DNS A 记录指向此主机，若部署 IPv6 同时校对 AAAA 和入站规则。核对下列端口与单元。更新现有节点时，预期 TCP 80/443 和回环 19080 的进程属于此单元。首次部署时，这三个监听必须可用。先查清任何不同的归属。
+在目标 Linux amd64 主机使用现有 SSH 管理路径，保留独立 SSH 会话。确认 DNS A 记录指向此主机，若部署 IPv6 同时校对 AAAA 和入站规则。更新现有节点时，确认 TCP 80 和 443 由此单元监听。首次部署前确认这两个端口可绑定。
 
 ```bash
 ss -lntup
@@ -50,7 +48,7 @@ XDG_DATA_HOME="$stage/data" XDG_CONFIG_HOME="$stage/config" \
 "$stage/caddy" adapt --config "$ingress_dir/Caddyfile" --adapter caddyfile --pretty > "$stage/adapted.json"
 ```
 
-预期 `caddy version` 为 `v2.11.7`，非标准模块列表为空。适配输出应有 `127.0.0.1:19080`、`:80`、`:443` 三个监听，`:443` 只有 `h1` 和 `h2`，要求 SNI 与 HTTP Host 一致，公网反代只连表列的五个 MCP 服务回环端口。适配或校验时可能提示现网文件缩进未格式化。[Caddy 配置校验](https://caddyserver.com/docs/command-line#caddy-validate) · [Caddy 全局选项](https://caddyserver.com/docs/caddyfile/options)
+预期 `caddy version` 为 `v2.11.7`，非标准模块列表为空。适配输出应只有 `:80`、`:443` 两个监听，`:443` 只启用 `h1` 和 `h2`，要求 SNI 与 HTTP Host 一致。公网反代目的地应为表列的五个 MCP 回环端口。适配或校验时可能提示现网文件缩进未格式化。[Caddy 配置校验](https://caddyserver.com/docs/command-line#caddy-validate) · [Caddy 全局选项](https://caddyserver.com/docs/caddyfile/options)
 
 ## 备份和应用
 
@@ -102,7 +100,7 @@ systemctl is-active headscale-ingress.service > "$backup/active.before" || true
 )
 ```
 
-重启会短暂中断旧共享回环入口。新的 systemd 权限、环境和二进制由重启加载。后续若只更新 Caddyfile，预检通过后可向正在运行的 Caddy 主进程发送 `SIGUSR1`，再从日志和请求验证重载。当前单元关闭 admin API，`caddy reload` 需要该 API。[Caddy 信号与命令](https://caddyserver.com/docs/command-line#signals)
+重启会短暂中断公网 HTTPS。新的 systemd 权限、环境和二进制由重启加载。后续若只更新 Caddyfile，预检通过后可向正在运行的 Caddy 主进程发送 `SIGUSR1`，再从日志和请求验证重载。当前单元关闭 admin API，`caddy reload` 需要该 API。[Caddy 信号与命令](https://caddyserver.com/docs/command-line#signals)
 
 ```bash
 systemctl kill --kill-whom=main --signal=SIGUSR1 headscale-ingress.service
@@ -126,15 +124,19 @@ systemctl is-active ssh hysteria-server multica-backend
 journalctl -u headscale-ingress.service -n 40 --no-pager
 ```
 
-从外网以普通信任库校验证书。两份 OAuth 文档应为 `200`，分别包含新域名上的发行方、MCP 资源 URL、授权服务器和各 OAuth 端点。匿名 POST 应为 `401`，并在 `WWW-Authenticate` 中指向新域名的受保护资源文档。各服务匿名 MCP 请求应返回 `401`，审阅页面及资源应返回 `200`，表单登录后的权限另行实读。最后三个未发布路径应为 `404`。从外网完成 OAuth 并实读已授权原卡，作为 Multica 对接验收。
+核对公网 TCP 80 和 443、Hysteria 的 UDP 443 以及表列的后端，确认已退役的 TCP 19080 和 ngrok 本地管理端口 4040 已释放。从外网以普通信任库校验证书。每项服务的两份 OAuth 文档应为 `200`，返回 `mcp.aojiang.online` 上的发行方和 MCP 资源 URL。各 MCP 匿名 POST 应为 `401`，`WWW-Authenticate` 应指向对应资源发现文档。Decision 审阅页及静态资源应返回 `200`，再用获准身份检查项目读取。最后三个未发布路径应为 `404`。
 
 ```bash
 origin=https://mcp.aojiang.online
-curl -fsS "$origin/.well-known/oauth-authorization-server/multica-backend"
-curl -fsS "$origin/.well-known/oauth-protected-resource/multica-backend/mcp"
-curl -sS -i -H 'Content-Type: application/json' -d '{}' "$origin/multica-backend/mcp"
-for path in /mcp /mailbox/mcp /hindsight/mcp /decision-service/mcp; do
-    curl -sS -o /dev/null -w "$path %{http_code}\n" -H 'Accept: application/json, text/event-stream' -H 'Content-Type: application/json' -d '{}' "$origin$path"
+for prefix in '' /multica-backend /mailbox /hindsight /decision-service; do
+    curl -fsS "$origin/.well-known/oauth-authorization-server$prefix"
+    curl -fsS "$origin/.well-known/oauth-protected-resource$prefix/mcp"
+    curl -sS -o /dev/null -D - -w "$prefix/mcp %{http_code}\n" \
+        -H 'Accept: application/json, text/event-stream' \
+        -H 'Content-Type: application/json' -d '{}' "$origin$prefix/mcp"
+done
+for path in /decision-service/review /decision-service/review.css /decision-service/review.js; do
+    curl -sS -o /dev/null -w "$path %{http_code}\n" "$origin$path"
 done
 for path in / /mailbox/ui/ /health; do
     curl -sS -o /dev/null -w "$path %{http_code}\n" "$origin$path"
@@ -169,4 +171,4 @@ Caddy 负责 ACME 签发和续证。保持公网 DNS、验证端口和持久存�
 )
 ```
 
-按原配置复验监听和旧入口各路线。若同时回退 Multica 的外部基址，按 Multica 的部署备份恢复其 OAuth 配置、服务和对应客户端。撤回防火墙时只移除这次新增且已不再使用的规则。
+按恢复的配置复验监听和仍在使用的 HTTPS 路由。若同时回退服务的外部基址，按该服务的部署备份恢复其 OAuth 配置和对应客户端。防火墙回退只处理本次变更新增且已经退役的规则。
