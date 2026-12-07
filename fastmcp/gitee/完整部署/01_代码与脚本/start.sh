@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# G8 gateway/ngrok process control for Ubuntu/Linux. No credentials are sourced.
+# G8 Gitee gateway process control for Linux.
 set -Eeuo pipefail
 set +m
 umask 077
+
+if (($# != 0)); then
+    printf 'Usage: bash %s\n' "${0##*/}" >&2
+    exit 2
+fi
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 GATEWAY_DIR="$(cd -- "${G8_GATEWAY_DIR:-$SCRIPT_DIR}" && pwd -P)"
@@ -132,13 +137,9 @@ stop_service() {
 }
 
 PYTHON_BIN="${G8_GATEWAY_PYTHON:-/opt/gitee-mcp-gateway/.venv/bin/python}"
-NGROK_BIN="${G8_NGROK_BIN:-ngrok}"
 GATEWAY_PORT="${G8_GATEWAY_PORT:-8765}"
 START_TIMEOUT="${G8_START_TIMEOUT:-30}"
-NGROK_SETTLE="${G8_NGROK_SETTLE_SECONDS:-2}"
-NGROK_URL="https://mcp.example.com" # Placeholder: match gateway_server.py and the OAuth App.
 NEW_GATEWAY=0
-NEW_NGROK=0
 FINISHED=0
 
 rollback() {
@@ -147,7 +148,6 @@ rollback() {
     if (( rc != 0 && FINISHED == 0 )); then
         event START_FAILED control "exit=$rc; rolling back processes started by this invocation"
         set +e
-        (( NEW_NGROK == 0 )) || stop_service ngrok rollback
         (( NEW_GATEWAY == 0 )) || stop_service gateway rollback
     fi
     exit "$rc"
@@ -160,12 +160,10 @@ trap 'exit 143' TERM
 event START_REQUEST control "directory=$GATEWAY_DIR"
 [[ "$GATEWAY_PORT" =~ ^[1-9][0-9]*$ ]] && (( GATEWAY_PORT <= 65535 )) || die 'Invalid G8_GATEWAY_PORT.'
 [[ "$START_TIMEOUT" =~ ^[1-9][0-9]*$ ]] || die 'G8_START_TIMEOUT must be a positive integer.'
-[[ "$NGROK_SETTLE" =~ ^[0-9]+([.][0-9]+)?$ ]] || die 'Invalid G8_NGROK_SETTLE_SECONDS.'
 for required in nohup setsid; do
     command -v "$required" >/dev/null || die "Missing command: $required"
 done
 [[ -x "$PYTHON_BIN" && -f "$PYTHON_BIN" ]] || die "Python executable not found: $PYTHON_BIN"
-NGROK_BIN="$(command -v "$NGROK_BIN")" || die 'ngrok executable not found; use the account with ngrok configured.'
 [[ -f "$GATEWAY_DIR/gateway_server.py" ]] || die 'gateway_server.py is missing beside the scripts.'
 [[ -f "$GATEWAY_DIR/.env" && ! -L "$GATEWAY_DIR/.env" && -r "$GATEWAY_DIR/.env" ]] || die 'A readable regular .env is required; the script never sources it.'
 cd -- "$GATEWAY_DIR"
@@ -213,7 +211,7 @@ launch_service() {
         fi
         die "$name metadata could not be saved; startup aborted."
     fi
-    if [[ "$name" == gateway ]]; then NEW_GATEWAY=1; else NEW_NGROK=1; fi
+    NEW_GATEWAY=1
     ln -sfn -- "$(basename -- "$output")" "$LOG_DIR/$name.latest.log"
     event STARTED "$name" "pid=$pid log=$output"
     printf '%s started (PID %s). Log: %s\n' "$name" "$pid" "$output"
@@ -265,18 +263,9 @@ while true; do
     sleep 0.2
 done
 
-if prepare_service ngrok; then
-    launch_service ngrok "$NGROK_BIN" http "http://127.0.0.1:$GATEWAY_PORT" \
-        "--url=$NGROK_URL" --inspect=false --log=stdout --log-format=json --log-level=info
-    sleep "$NGROK_SETTLE"
-    record_live ngrok || die 'ngrok exited during startup; see logs/ngrok.latest.log.'
-fi
-record_live gateway || die 'Gateway exited while ngrok was starting.'
-record_live ngrok || die 'ngrok is no longer running.'
-event START_COMPLETE control "gateway and ngrok processes running; inspect ngrok log for tunnel connection"
+event START_COMPLETE control "gateway is ready on 127.0.0.1:$GATEWAY_PORT"
 FINISHED=1
-printf '\nBackground processes are running. SSH may now disconnect.\n'
+printf '\nGateway is running on 127.0.0.1:%s.\n' "$GATEWAY_PORT"
 printf 'Control history: %s/control.log\n' "$LOG_DIR"
-printf 'Service output: %s/gateway.latest.log and %s/ngrok.latest.log\n' "$LOG_DIR" "$LOG_DIR"
+printf 'Gateway output: %s/gateway.latest.log\n' "$LOG_DIR"
 printf 'A gateway restart requires reconnecting the ChatGPT plugin.\n'
-

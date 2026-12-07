@@ -35,7 +35,7 @@ Next action: copy and verify the closed source set, then index it in this repo.
 
 [Caddy 路由片段](deployment/caddy-route.example)应放在现有有序 `route` 的默认 Gitee 代理之前，包含 `/mailbox/*` 和两条前缀 OAuth discovery 路径，以及 `4MB` HTTP 包络上限。不是只加入 `/mailbox/mcp`。保留旧 `/auth/callback` 及其他服务路径；先校验再按宿主实际方式加载。
 
-`headscale/rebuild.sh` 会生成并安装原 Headscale／Gitee 的完整 Caddyfile，它不是新信箱的安装入口。不要为加入信箱执行该重建脚本；以后重建共享入口时需显式合并信箱路由，避免覆盖已获准的新路径。`configure-shared-ngrok.py` 管理旧启停脚本的精确补丁，本次不改它或旧 Gitee 脚本。
+原 Headscale／Gitee 重建脚本及 ngrok 启停补丁已归档。共享公网入口与过渡期路由见 [Vultr Caddy 入口](../../ingress/README.md)。 [原共享方案](../../headscale/archive/shared-ngrok/README.md)
 
 ## 运行预算与部署
 

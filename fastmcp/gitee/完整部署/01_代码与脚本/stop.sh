@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# G8 gateway/ngrok process control for Ubuntu/Linux. No credentials are sourced.
+# G8 Gitee gateway process control for Linux.
 set -Eeuo pipefail
 set +m
 umask 077
+
+if (($# != 0)); then
+    printf 'Usage: bash %s\n' "${0##*/}" >&2
+    exit 2
+fi
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 GATEWAY_DIR="$(cd -- "${G8_GATEWAY_DIR:-$SCRIPT_DIR}" && pwd -P)"
@@ -132,14 +137,6 @@ stop_service() {
 }
 
 event STOP_REQUEST control "directory=$GATEWAY_DIR"
-STOP_FAILED=0
-# Stop public forwarding first, then the gateway. Never use global pkill.
-stop_service ngrok requested || STOP_FAILED=1
-stop_service gateway requested || STOP_FAILED=1
-if (( STOP_FAILED != 0 )); then
-    event STOP_INCOMPLETE control 'Some process metadata could not be verified or stopped.'
-    exit 1
-fi
-event STOP_COMPLETE control 'Managed services stopped; logs retained.'
-printf '\nManaged services stopped. Logs retained at %s\n' "$LOG_DIR"
-
+stop_service gateway requested
+event STOP_COMPLETE control 'Gateway stopped; logs retained.'
+printf '\nGateway stopped. Logs retained at %s\n' "$LOG_DIR"

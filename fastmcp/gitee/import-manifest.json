@@ -8,7 +8,7 @@
   "files": [
     {
       "archive_path": "gitee/完整部署/00_归档索引.md",
-      "path": "完整部署/00_归档索引.md",
+      "path": "完整部署/05_历史资料/shared-ngrok/00_归档索引.md",
       "bytes": 4625,
       "sha256": "199247156f790b676e21233b08cfc8cef1e5516377b0dad326cb8b59d59863f3",
       "mode": "0644"
@@ -43,28 +43,28 @@
     },
     {
       "archive_path": "gitee/完整部署/01_代码与脚本/start.sh",
-      "path": "完整部署/01_代码与脚本/start.sh",
+      "path": "完整部署/05_历史资料/shared-ngrok/start.sh",
       "bytes": 11574,
       "sha256": "83e39ac9955f1025494fdaa320df6e1be1b2b3bf03ae660bfa3eae434bcedb4c",
       "mode": "0644"
     },
     {
       "archive_path": "gitee/完整部署/01_代码与脚本/stop.sh",
-      "path": "完整部署/01_代码与脚本/stop.sh",
+      "path": "完整部署/05_历史资料/shared-ngrok/stop.sh",
       "bytes": 5701,
       "sha256": "0ff93c1655e420f6a536d2c17dcc8af87cc744107dd4b93b38a8ea35ba609eac",
       "mode": "0644"
     },
     {
       "archive_path": "gitee/完整部署/02_部署文档/服务启停说明.md",
-      "path": "完整部署/02_部署文档/服务启停说明.md",
+      "path": "完整部署/05_历史资料/shared-ngrok/服务启停说明.md",
       "bytes": 3793,
       "sha256": "5ab9d0c1571805411ddfdc2cf68f874fec7e72609a7ba7fb454fde55898f7af9",
       "mode": "0644"
     },
     {
       "archive_path": "gitee/完整部署/02_部署文档/部署指南.md",
-      "path": "完整部署/02_部署文档/部署指南.md",
+      "path": "完整部署/05_历史资料/shared-ngrok/部署指南.md",
       "bytes": 20833,
       "sha256": "c23e4924f537bdac9663c7798f1acc25f5d90b79b08f46f091811fa39f626d0d",
       "mode": "0644"

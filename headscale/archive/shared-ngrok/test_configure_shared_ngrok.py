@@ -10,10 +10,11 @@ import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / "headscale/configure-shared-ngrok.py"
+ARCHIVE = Path(__file__).resolve().parent
+ROOT = ARCHIVE.parents[2]
+HELPER = ARCHIVE / "configure-shared-ngrok.py"
 MODULE = runpy.run_path(str(HELPER), run_name="regression")
-BASE = ROOT / "fastmcp/gitee/完整部署/01_代码与脚本"
+BASE = ROOT / "fastmcp/gitee/完整部署/05_历史资料/shared-ngrok"
 START = (BASE / "start.sh").read_bytes()
 STOP = (BASE / "stop.sh").read_bytes()
 

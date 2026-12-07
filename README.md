@@ -1,5 +1,7 @@
 # 搭建专属网络
 
+* Vultr 公网 MCP 入口 `mcp.aojiang.online` 的 Caddy 配置、systemd 单元和恢复步骤见[入口部署手册](./ingress/README.md)。[生产回执](./ingress/production-2026-12-07.md)记录已发布的路由、证书和客户端验收进度。
+
 * Headscale 部署、客户端接入与 Headplane 管理：[安装与管理教程](./headscale/安装与管理教程.md)
 * 方案、固定版本与来源：[Headscale 方案](./headscale/README.md)
 * 提交前脱敏结果及历史边界：[敏感信息检查记录](./headscale/fastmcp-security-review.md)
