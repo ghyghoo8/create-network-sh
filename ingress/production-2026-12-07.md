@@ -2,7 +2,7 @@
 
 北京时间 10:26，`headscale-ingress.service` 载入第一批公网路由。公开域名为 `mcp.aojiang.online`，A 记录和 VPS 网卡地址同为 `202.182.105.127`。本轮经已有 EasyTier SSH 别名 `vps-herdr` 管理。部署、服务依赖与恢复操作见[入口部署手册](README.md)。
 
-## 已加载的文件
+## 第一批加载的文件
 
 | VPS 路径 | 本次现场文件 SHA-256 |
 |---|---|
@@ -46,8 +46,23 @@ Multica 的生产基址已切至 `https://mcp.aojiang.online/multica-backend`，
 - 在 Mac 用官方同版 Caddy、临时内部 CA、六个模拟上游和回环端口实测了 19 条路由。另行启动旧配置、备份、切到第一批新配置、还原备份并重启临时进程。恢复后配置与备份逐字节一致，七条原回环路由可用，新增 HTTP 和 TLS 监听已撤回，证书状态仍在。生产 VPS 上的系统级恢复未执行。
 - 在 Linux 临时 systemd 单元内启用独立网络、临时目录和动态用户，用模拟的回环服务验证 Gitee 新启停脚本。首次启动通过匿名 401 就绪检查，第二次启动保留相同 PID，停止后端口关闭。全程未产生 ngrok PID 记录。生产 Gitee 进程未参与该演练。
 
-## 待完成的切换
+## 第一批完成时的状态
 
 原 Multica Backend Cloud 插件现场读回为 1.0.8。域名管理员已报告五个服务回调登记完成。原 App 在操作会话返回需要重新认证。随后按公子指示卸载了 Multica、信箱、Decision 共享、Decision G8 专用、Gitee 和 Hindsight 六个旧云端插件。六项都已收到 `uninstalled` 回执；创建者列表仍可读到六份旧发行。实际使用新地址的 ChatGPT 连接和目标云端 Dot 原卡实读仍待验收。第一批公网发布只覆盖 Multica。等待实读通过后，再迁移信箱、Decision（含专用连接和审阅页）、Gitee 与 Hindsight。
 
 旧入口仍接至 `127.0.0.1:19080`。切换前后经回环对照，Multica、信箱和 Hindsight 的签发方发现、Decision 健康检查均为 200，Gitee 匿名 MCP 为 401。现场 ngrok 来自 Gitee 网关启停脚本，另有独立的 `ngrok.service`，当时为 enabled、inactive。旧客户端、账户端资源和 VPS 专属凭据的清理留待各项实读后进行。
+
+## 第二批上线及客户端回执
+
+目标云端 Dot 通过新 Multica 插件只读查询了演练原卡 CLOU-129，读回标题和 `backlog`。操作会话使用同一新 App 再查，项目、Issue UUID 和状态一致。原 `multica-dot` Skill 与两份参考文件已在新私有插件 1.0.1 逐字核验。
+
+共享 Caddy 通过同版 `validate` 和适配结果检查后，以 SIGUSR1 载入第二批路由。运行配置 SHA-256 为 `ac938011c6dc16a46bf5d2d4b993bae3d2fa15e8f203f163666946f325a545b3`，回退目录为 VPS 的 `/var/backups/mcp-ingress-phase2.LyEcr7Pl`。此批仅更换 Caddyfile。各后端继续监听回环，HTTPS 普通根路径、Headscale、信箱 Web 与未列路径返回 404。
+
+| 服务或客户端 | 已验证 | 待验或依赖 |
+|---|---|---|
+| Task Mailbox | 新域发现和匿名挑战正确。Mac Codex 完成 OAuth 并在新只读会话实取 `whoami`。Multica 原机器身份可经新域读取身份，项目限制生效。腾讯记者实读原观测批次，随后自然周期成功。 | 新云端插件的原 job 实读 |
+| Decision Service | 新域三个发现文档和匿名挑战通过。Chrome 加载审阅页、CSS、JS 和登录表单。共享、G8 专用连接沿同一 MCP 路径，分别使用动态注册和现有机密客户端。 | 目标云端的共享读取、G8 专用身份和已授权审阅账户实读 |
+| Hindsight | MCP 和 REST 的公网认证边界通过。从新域带已登记只读身份调用 REST `list_banks`，成功到达 Win 上游。Win 中唯一活动的凡人 Decision webhook 已原位改址，读回同号、相同事件及启用状态。 | 新云端插件的授权读取。两份已过期的旧 REST 凭据未用于验收 |
+| Gitee | 公网发现、匿名挑战和回调通过。现网模式可列 25 个上游工具，但原 Gitee PAT 调用 `get_user_info` 返回 401。 | 原账号轮换 PAT，核身份后再通过新云端插件实读 |
+
+腾讯 Multica 工作区的两个 Decision HTTP 条目和信箱条目只更新了 URL，原 ID、分配、启用状态和其他配置已对照。Mac 研究分析师覆盖配置及凡人启动器已切换。win-work 的五份 Kimi、Hermes、DSH 适配文件已备份后换址，Python 语法及 Node 校验通过。两个 Windows 隔离测试模块共三项通过；角色运行的业务结果和共享 OAuth 授权单独验收。两条巡查保持暂停，ngrok 留至活动客户端验收完成。
