@@ -91,4 +91,8 @@ Windows 定向审计还发现 `%USERPROFILE%\.multica\decision-loop\config.json`
 
 后续按公子指定的实际入口复验通过。「Multica 运行时验证」项目的 [CLOU-149 原卡回执](http://10.207.56.3:3000/cloud-work/issues/01a24f2e-b1b5-7945-9676-84a8af070b70#comment-01a24f2f-698a-718b-88ca-4d2517572584) 由 win-work 的「质量审核员（win-work DSH · DeepSeek）」执行。原生 Run `01a24f2e-b1d6-7b6e-9786-b581debc3472` 终态为 `completed`。第 9、10 条消息分别记录 `mcp__decision-service-dsh__get_decision` 的调用和返回，调用 ID 匹配，结果包含原决定 `8a7fb18d-ae6a-490c-b5a2-8a59bf2effbc`，角色在原卡回报状态 `complete`。该 Run 只有这一次 Decision 工具调用；拆后 Multica 运行环境的共享 DSH 业务读取已确认。
 
-本回执覆盖 Vultr 和新域接入。从 VPS 移除的两份 ngrok 配置引用同一个 authtoken，其跨主机归属尚未核清。ngrok 账户资源撤销与 GitHub OAuth App 旧回调的清理分别按账户侧证据记录。
+### 账户侧清理
+
+公子确认旧 ngrok 账号仅用于这台 Vultr。公子在 ngrok 后台看到 Endpoints 为空，随后撤销了唯一的 authtoken，并确认 Authtokens 列表也为空。
+
+公子在 GitHub 后台删除了旧域名的五条 OAuth 回调，保留了 `mcp.aojiang.online` 的对应回调。四个 OAuth App 中，Task Mailbox 与 Multica 共用的 App 删除两条，Decision Service、Gitee 和 Hindsight 各删除一条。账户侧结果由公子确认；上文的公网和云端业务实读记录取自旧入口拆除后、旧回调删除前。
