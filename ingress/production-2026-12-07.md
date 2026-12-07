@@ -60,9 +60,15 @@ Multica 的生产基址已切至 `https://mcp.aojiang.online/multica-backend`，
 
 | 服务或客户端 | 已验证 | 待验或依赖 |
 |---|---|---|
-| Task Mailbox | 新域发现和匿名挑战正确。Mac Codex 完成 OAuth 并在新只读会话实取 `whoami`。Multica 原机器身份可经新域读取身份，项目限制生效。腾讯记者实读原观测批次，随后自然周期成功。 | 新云端插件的原 job 实读 |
-| Decision Service | 新域三个发现文档和匿名挑战通过。Chrome 加载审阅页、CSS、JS 和登录表单。共享、G8 专用连接沿同一 MCP 路径，分别使用动态注册和现有机密客户端。 | 目标云端的共享读取、G8 专用身份和已授权审阅账户实读 |
-| Hindsight | MCP 和 REST 的公网认证边界通过。从新域带已登记只读身份调用 REST `list_banks`，成功到达 Win 上游。Win 中唯一活动的凡人 Decision webhook 已原位改址，读回同号、相同事件及启用状态。 | 新云端插件的授权读取。两份已过期的旧 REST 凭据未用于验收 |
-| Gitee | 公网发现、匿名挑战和回调通过。现网模式可列 25 个上游工具，但原 Gitee PAT 调用 `get_user_info` 返回 401。 | 原账号轮换 PAT，核身份后再通过新云端插件实读 |
+| Task Mailbox | 新域发现和匿名挑战正确。Mac Codex 完成 OAuth 并在新只读会话实取 `whoami`。Multica 原机器身份可经新域读取身份，项目限制生效。腾讯记者实读原观测批次，随后自然周期成功。新云端插件实读身份及已获准的 CLOU-20 原 job。 | 信箱已通过迁移读取验收 |
+| Decision Service | 新域三个发现文档和匿名挑战通过。Chrome 加载审阅页、CSS、JS 和登录表单。共享、G8 专用连接沿同一 MCP 路径，分别使用动态注册和现有机密客户端。 | 新共享插件读回原决定且状态为 complete；公子在原 G8 私聊验证专用连接类型 confidential_oauth 及原项目的读取、核证权限。审阅账户登录后的业务读取待验 |
+| Hindsight | MCP 和 REST 的公网认证边界通过。从新域带已登记只读身份调用 REST `list_banks`，成功到达 Win 上游。Win 中唯一活动的凡人 Decision webhook 已原位改址，读回同号、相同事件及启用状态。 | 新云端插件已实际读回 bank 列表。两份已过期的旧 REST 凭据未用于验收 |
+| Gitee | 公网发现、匿名挑战和回调通过。现网模式可列 25 个上游工具，但原 Gitee PAT 调用 `get_user_info` 返回 401。 | 新云端插件的网关身份查询通过，上游用户查询未通过。等待原账号替换 PAT，再核 Gitee 用户读回 |
 
 腾讯 Multica 工作区的两个 Decision HTTP 条目和信箱条目只更新了 URL，原 ID、分配、启用状态和其他配置已对照。Mac 研究分析师覆盖配置及凡人启动器已切换。win-work 的五份 Kimi、Hermes、DSH 适配文件已备份后换址，Python 语法及 Node 校验通过。两个 Windows 隔离测试模块共三项通过；角色运行的业务结果和共享 OAuth 授权单独验收。两条巡查保持暂停，ngrok 留至活动客户端验收完成。
+
+### win-work 与 Multica 再核
+
+Windows 定向审计还发现 `%USERPROFILE%\.multica\decision-loop\config.json` 的恢复 URL 和两个 Hermes 活动 profile 文件使用旧域，均已原位更新。win-work 共复读八份已迁文件；另核服务、计划任务、启动注册、持久环境、守护配置、五个 DSH profile 和恢复程序。Mac 的 Multica 同名恢复配置亦已原位更新。两端恢复配置均只改一个 URL。在途角色未因本轮检查重启。Windows DSH 登录流程已在新域发现 `get_decision`；另一 SSH 登录上下文的业务读取止于 Windows DPAPI 解密，此项仍需正常角色会话的实读回执。
+
+腾讯唯一工作区的 32 类、245 条活动配置及关联，经复查未命中旧域。范围包括平台 Skill、角色覆盖、工作流、自动化、集成、运行时及工作区 MCP。腾讯和 Mac 的生效配置、容器和宿主入口另行检查，备份、历史 Run 和凭据缓存保留历史。私有插件以新 App ID 重建。信箱和共享 Decision 的 Skill 已分别与原 1.0.2、1.0.6 历史发行逐字对照。
