@@ -89,4 +89,6 @@ Windows 定向审计还发现 `%USERPROFILE%\.multica\decision-loop\config.json`
 - 拆后使用新云端 App 分别读回 Multica 原卡、Task Mailbox 原 job、Decision 原决定、获准 Hindsight bank 及 Gitee 原账号。两条巡查保持暂停。
 - Windows 拆后从新域直连及经原代理访问均通过 TLS 校验，角色回环入口的健康、发现和匿名挑战分别为 200、200、401。另一次共享 DSH 历史决定复读在发出 HTTP 请求前被 SSH 会话的 Windows DPAPI 拒绝（`-2146893813`）。同一客户端拆前已成功读回原决定，拆后业务结果需在正常登录会话中确认。
 
+后续按公子指定的实际入口复验通过。「Multica 运行时验证」项目的 [CLOU-149 原卡回执](http://10.207.56.3:3000/cloud-work/issues/01a24f2e-b1b5-7945-9676-84a8af070b70#comment-01a24f2f-698a-718b-88ca-4d2517572584) 由 win-work 的「质量审核员（win-work DSH · DeepSeek）」执行。原生 Run `01a24f2e-b1d6-7b6e-9786-b581debc3472` 终态为 `completed`。第 9、10 条消息分别记录 `mcp__decision-service-dsh__get_decision` 的调用和返回，调用 ID 匹配，结果包含原决定 `8a7fb18d-ae6a-490c-b5a2-8a59bf2effbc`，角色在原卡回报状态 `complete`。该 Run 只有这一次 Decision 工具调用；拆后 Multica 运行环境的共享 DSH 业务读取已确认。
+
 本回执覆盖 Vultr 和新域接入。从 VPS 移除的两份 ngrok 配置引用同一个 authtoken，其跨主机归属尚未核清。ngrok 账户资源撤销与 GitHub OAuth App 旧回调的清理分别按账户侧证据记录。
