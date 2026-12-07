@@ -48,6 +48,6 @@ Multica 的生产基址已切至 `https://mcp.aojiang.online/multica-backend`，
 
 ## 待完成的切换
 
-原 Multica Backend Cloud 插件现场读回为 1.0.8。域名管理员已报告五个服务回调登记完成。原 App 连接在操作会话返回需要重新认证，实际使用新地址的 ChatGPT 连接和目标云端 Dot 原卡实读仍待验收。第一批公网发布只覆盖 Multica。等待实读通过后，再迁移信箱、Decision（含专用连接和审阅页）、Gitee 与 Hindsight。
+原 Multica Backend Cloud 插件现场读回为 1.0.8。域名管理员已报告五个服务回调登记完成。原 App 在操作会话返回需要重新认证。随后按公子指示卸载了 Multica、信箱、Decision 共享、Decision G8 专用、Gitee 和 Hindsight 六个旧云端插件。六项都已收到 `uninstalled` 回执；创建者列表仍可读到六份旧发行。实际使用新地址的 ChatGPT 连接和目标云端 Dot 原卡实读仍待验收。第一批公网发布只覆盖 Multica。等待实读通过后，再迁移信箱、Decision（含专用连接和审阅页）、Gitee 与 Hindsight。
 
 旧入口仍接至 `127.0.0.1:19080`。切换前后经回环对照，Multica、信箱和 Hindsight 的签发方发现、Decision 健康检查均为 200，Gitee 匿名 MCP 为 401。现场 ngrok 来自 Gitee 网关启停脚本，另有独立的 `ngrok.service`，当时为 enabled、inactive。旧客户端、账户端资源和 VPS 专属凭据的清理留待各项实读后进行。
