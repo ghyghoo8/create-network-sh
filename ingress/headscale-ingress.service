@@ -1,0 +1,18 @@
+[Unit]
+Description=Dedicated local Headscale and FastMCP ingress
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/local/lib/headscale-ingress/caddy run --config /etc/headscale-ingress/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

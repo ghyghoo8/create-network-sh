@@ -15,7 +15,7 @@
 
 ## 认证和部署
 
-只监听VPS loopback8767，经既有Caddy/ngrok独立分流。每个已验证主体按配置获得bank白名单和明确变更操作，默认只允许`retain`变更；bank不是授权。`list_banks`过滤掉其他bank。入口仅接受HTTPS授权，未知Origin拒绝，消息上限16MiB，最多两项在途调用。systemd限定256MiB内存，VPS不运行模型。
+服务监听 VPS 的 `127.0.0.1:8767`，由共享 Caddy 转发 `/hindsight/mcp`、`/hindsight/api` 和 OAuth 路由。每个已验证主体按配置获得bank白名单和明确变更操作，默认只允许`retain`变更；bank不是授权。`list_banks`过滤掉其他bank。入口仅接受HTTPS授权，未知Origin拒绝，消息上限16MiB，最多两项在途调用。systemd限定256MiB内存，VPS不运行模型。 [Vultr Caddy 入口](../../ingress/README.md)
 
 对明确授权使用全部项目库的主体，可设置`"all_project_banks": true`，使现有及未来的有效、显式非`default` bank自动适用，无需逐库追加。该字段只能是JSON布尔值，缺省或`false`继续按`banks`精确匹配；保留原名单便于关闭开关后恢复。`"*"`不是通配符。此开关只改变bank范围，身份认证及`mutations`检查不变，不授予建库、删除或权限管理。仅配置`"mutations": ["retain"]`时，继续允许原有读取／检索及retain语义（含上游支持的同源文档更新），不等于严格只追加。
 

@@ -1,8 +1,8 @@
 # Gitee MCP 网关
 
-G8 Gitee 网关提供仓库、文件、分支、提交、PR、issues 和 hooks 等 MCP 工具，通过 GitHub OAuth 验证访问身份。源码及原部署资料保存在 [完整部署](完整部署/00_归档索引.md) 中，保留原目录布局。
+G8 Gitee 网关提供仓库、文件、分支、提交、PR、issues 和 hooks 等 MCP 工具，通过 GitHub OAuth 验证访问身份。源码、后端启停脚本及部署资料见 [完整部署](完整部署/00_归档索引.md)。
 
-本目录是脱敏后的参考资料；未包含 `SKILL.md` 或 Codex plugin 清单，也不是已部署服务的配置目录。
+2026-12-07 从 Vultr 读回，Python 后端监听 `127.0.0.1:8765`，共享 Caddy 直接将 `https://mcp.aojiang.online/mcp` 转发至该后端。现行 OAuth 路由和云端只读验收见 [Vultr Caddy 入口](../../ingress/README.md)及[生产回执](../../ingress/production-2026-12-07.md)。
 
 ## 来源与完整性
 
@@ -17,7 +17,7 @@ G8 Gitee 网关提供仓库、文件、分支、提交、PR、issues 和 hooks �
 | 占位值 | 需要替换的位置 |
 | --- | --- |
 | `your-github-login` | `01_代码与脚本/auth_policy.py` 的 `ALLOWED_LOGIN`，以及部署示例和历史测试中的账号断言；常量须使用小写，与现有 `casefold()` 比较一致 |
-| `mcp.example.com` | `gateway_server.py` 的 `BASE_URL` 和 `allowed_hosts`、`start.sh` 的 `NGROK_URL`，以及 GitHub OAuth App 的 Homepage/Callback 和 MCP 客户端入口；主机名必须一致 |
+| `mcp.example.com` | `gateway_server.py` 的 `BASE_URL` 和 `allowed_hosts`，以及 GitHub OAuth App 的 Homepage/Callback 和 MCP 客户端入口；主机名必须一致 |
 | 空凭据字段 | `.env.example` 的 `GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET`、`GITEE_ACCESS_TOKEN`；真实值只在目标服务器的私有 `.env` 填写 |
 
 `mcp.example.com` 是示例域名，不是可使用的隧道入口；账号占位符也不是实际授权账号。账号和域名目前由源码常量配置，不会自动从 `.env` 读取。首次部署前需一起替换，不能用 `*` 放宽身份、Host 或 Origin 校验。现有线上配置不要被本目录的占位模板覆盖。
@@ -36,7 +36,7 @@ G8 Gitee 网关提供仓库、文件、分支、提交、PR、issues 和 hooks �
 
 原资料记录的运行环境为 Python 3.14.4、FastMCP/fastmcp-slim 4.0.11、MCP 2.3.0。源码会检查这三个 Python 包的准确版本，还引用 `httpx2`、`mcp_types`、`jsonschema` 等模块。原包未提供独立依赖锁文件，本次没有新增或猜测依赖版本。
 
-原启动流程面向 Linux，依赖 Bash、GNU coreutils、util-linux 和已配置的 ngrok。网关使用 HTTP 传输，监听 `127.0.0.1:8765`，MCP 路径为 `/mcp`。
+后端脚本面向 Linux，依赖 Bash、GNU coreutils、util-linux。网关在 `127.0.0.1:8765` 提供 `/mcp`。公网入口由共享 Caddy 提供。
 
 服务固定读取 `/opt/gitee-mcp-gateway/gateway/.env`，要求它是权限为 `600` 的普通文件。所需配置名称：
 
@@ -46,24 +46,20 @@ G8 Gitee 网关提供仓库、文件、分支、提交、PR、issues 和 hooks �
 | `GITEE_ACCESS_TOKEN` | 上游 Gitee 访问凭证 |
 | `GITEE_MODE` | `READ` 或 `WRITE` 模式 |
 
-外部目的地包括 GitHub OAuth/API、Gitee MCP/API 及待配置的 ngrok 域名。授权账号和入口域名已替换为占位值，默认路径仍保留，因此归档成功并不代表它可以直接启动。
+网关调用 GitHub OAuth/API 及 Gitee MCP/API。仓库中的账号和域名使用占位符，部署时从原配置核对。
 
-## 原部署与测试方式
+## 后端恢复与验收
 
-分类目录用于保存源资料。原部署指南要求将代码与诊断文件平铺到 `/opt/gitee-mcp-gateway/gateway/`，而非直接从当前分类目录执行测试：`test_gateway_tools.py` 会在自身同目录查找网关源码。
+现网后端恢复使用 [独立启停脚本](完整部署/02_部署文档/服务启停说明.md)。原双进程脚本、旧域名部署流程和历史验收保存在 [共享 ngrok 资料](完整部署/05_历史资料/shared-ngrok/00_归档索引.md)。
 
-在原部署前提均满足后，从该部署目录执行：
+原部署目录 `/opt/gitee-mcp-gateway/gateway/` 将网关源码和测试文件平铺。离线测试使用该服务的原虚拟环境：
 
 ```bash
+cd /opt/gitee-mcp-gateway/gateway
 /opt/gitee-mcp-gateway/.venv/bin/python test_gateway_tools.py
-bash start.sh
-# 停止由该脚本管理的服务
-bash stop.sh
 ```
 
-代表性就绪检查为未认证的 `/mcp` 请求返回 `401`，随后还需经过 OAuth 连接、列工具和只读请求验证；`401` 本身不能证明完整功能可用。具体步骤见原部署指南。本次没有执行上述部署、服务启动或外部请求。
-
-`migration_manifest.py` 针对另一个项目的原八文件快照；它不是本次导入的验收工具。原文中的历史测试结果也不作为当前环境的测试结果。
+未认证的回环 `/mcp` 响应为 `401`。公网验收还需完成 OAuth、列工具和已授权只读调用。原八文件迁移清单仍沿用自己的字节基准。
 
 ## 验证范围
 
