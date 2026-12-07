@@ -40,8 +40,14 @@ Mac 经公网验证 TLS 主机名和信任链。叶证书由 Let's Encrypt YE1 �
 
 Multica 的生产基址已切至 `https://mcp.aojiang.online/multica-backend`，后端仅监听 `127.0.0.1:8770`。VPS 侧公开入口验收记录为 `/var/backups/mcp-ingress.h23H03x6/oauth-issuer-verification.txt`。同目录保存变更前配置和校验清单，仅供主机管理员恢复。
 
+## 重建与恢复验证
+
+- 从官方 Linux amd64 归档提取的二进制与 VPS 运行中的可执行文件哈希相同；损坏归档在安装前被拒绝。VPS 同版 Caddy 对仓库配置执行 `validate` 成功，systemd 单元校验通过。
+- 在 Mac 用官方同版 Caddy、临时内部 CA、六个模拟上游和回环端口实测了 19 条路由。另行启动旧配置、备份、切到第一批新配置、还原备份并重启临时进程。恢复后配置与备份逐字节一致，七条原回环路由可用，新增 HTTP 和 TLS 监听已撤回，证书状态仍在。生产 VPS 上的系统级恢复未执行。
+- 在 Linux 临时 systemd 单元内启用独立网络、临时目录和动态用户，用模拟的回环服务验证 Gitee 新启停脚本。首次启动通过匿名 401 就绪检查，第二次启动保留相同 PID，停止后端口关闭。全程未产生 ngrok PID 记录。生产 Gitee 进程未参与该演练。
+
 ## 待完成的切换
 
-原 Multica Backend Cloud 插件现场读回为 1.0.8。GitHub 回调、原 ChatGPT App 新地址授权和目标云端 Dot 的真实原卡读取是下一项验收。第一批公网发布只覆盖 Multica。等待实读通过后，再迁移信箱、Decision（含专用连接和审阅页）、Gitee 与 Hindsight。
+原 Multica Backend Cloud 插件现场读回为 1.0.8。域名管理员已报告五个服务回调登记完成。原 App 连接在操作会话返回需要重新认证，实际使用新地址的 ChatGPT 连接和目标云端 Dot 原卡实读仍待验收。第一批公网发布只覆盖 Multica。等待实读通过后，再迁移信箱、Decision（含专用连接和审阅页）、Gitee 与 Hindsight。
 
 旧入口仍接至 `127.0.0.1:19080`。切换前后经回环对照，Multica、信箱和 Hindsight 的签发方发现、Decision 健康检查均为 200，Gitee 匿名 MCP 为 401。现场 ngrok 来自 Gitee 网关启停脚本，另有独立的 `ngrok.service`，当时为 enabled、inactive。旧客户端、账户端资源和 VPS 专属凭据的清理留待各项实读后进行。
