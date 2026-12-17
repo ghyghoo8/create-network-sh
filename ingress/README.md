@@ -1,13 +1,13 @@
 # Vultr 共享 Caddy 入口
 
-本目录记录 `mcp.aojiang.online` 的现网配置。Vultr 的 `headscale-ingress.service` 运行官方 Caddy `v2.11.7` Linux amd64，直接接收公网 HTTPS 并按路径转发至五个回环服务。ngrok 及原 TCP `19080` 入口已经退役。部署历程和验收证据见[生产回执](production-2026-12-07.md)。
+本目录保留公网入口的脱敏模板，`mcp.example.com` 仅为示例。Vultr 的 `headscale-ingress.service` 运行官方 Caddy `v2.11.7` Linux amd64，直接接收公网 HTTPS 并按路径转发至五个回环服务。ngrok 及原 TCP `19080` 入口已经退役。部署历程和验收证据见[生产回执](production-2026-12-07.md)。
 
 ## 监听和上游
 
 | 监听 | 用途 |
 |---|---|
 | TCP 80 | ACME HTTP-01 验证，普通请求返回 `404` |
-| TCP 443 | `mcp.aojiang.online`，HTTP/1.1 和 HTTP/2 |
+| TCP 443 | `mcp.example.com`，HTTP/1.1 和 HTTP/2 |
 | UDP 443 | 既有 Hysteria。Caddy 的公网监听禁用 HTTP/3 |
 | `127.0.0.1:8770` | Multica MCP，上游服务 `multica-backend.service` |
 | `127.0.0.1:8765` | Gitee MCP 使用 `/mcp`、根级 OAuth 和元数据路径 |
@@ -15,11 +15,18 @@
 | `127.0.0.1:8767` | Hindsight MCP 和 OAuth，以及 POST `/hindsight/api` |
 | `127.0.0.1:8768` | Decision 的共享及 G8 专用连接均用 `/decision-service/mcp`。审阅页、静态文件、v1/v2 业务路由及 Hindsight 通知同用此前缀 |
 
-按各服务自己的部署说明配置公网 OAuth origin 和回调。Multica 使用 `https://mcp.aojiang.online/multica-backend` 作为发行方，MCP URL 为其后的 `/mcp`。站点的其余路径返回 `404`。
+按各服务自己的部署说明配置公网 OAuth origin 和回调。Multica 使用 `https://mcp.example.com/multica-backend` 作为发行方，MCP URL 为其后的 `/mcp`。站点的其余路径返回 `404`。
 
 公网 HTTPS 和 EasyTier 均可用时，仍需单独验证公网 UDP 443。参见 [HY2 公网 IPv4 直连故障复盘](hy2-ipv4-2026-12-17.md)。
 
 ## 准备并验证
+
+以下命令在同一 Bash 会话中执行。先从私有部署记录核对域名和公网 IPv4，交互输入，避免将真实值写回仓库。
+
+```bash
+read -r -p "MCP 域名: " MCP_HOST
+read -r -p "实例公网 IPv4: " PUBLIC_IPV4
+```
 
 在目标 Linux amd64 主机使用现有 SSH 管理路径，保留独立 SSH 会话。确认 DNS A 记录指向此主机，若部署 IPv6 同时校对 AAAA 和入站规则。更新现有节点时，确认 TCP 80 和 443 由此单元监听。首次部署前确认这两个端口可绑定。
 
@@ -33,21 +40,22 @@ systemctl is-active ssh hysteria-server
 在 Vultr 绑定到实例的防火墙组和宿主 UFW 分别允许公网 IPv4 入站 TCP 80 和 443。保留现有 SSH、Hysteria UDP 443 和 EasyTier 规则。当前 UFW 规则只针对公网接口 `enp1s0` 及该机公网 IPv4。以下第一行用于预检，第二行用于补齐缺失规则。确认目标实例及该组所关联的实例后再改云防火墙。[Vultr 防火墙组](https://docs.vultr.com/products/network/firewall-groups/management/rules)
 
 ```bash
-ufw --dry-run allow in on enp1s0 proto tcp to 202.182.105.127 port 80,443
-ufw allow in on enp1s0 proto tcp to 202.182.105.127 port 80,443
+ufw --dry-run allow in on enp1s0 proto tcp to "${PUBLIC_IPV4:?}" port 80,443
+ufw allow in on enp1s0 proto tcp to "${PUBLIC_IPV4:?}" port 80,443
 ```
 
-在已检出的本目录运行下列命令。准备脚本只写入临时文件和指定 staging 目录。它核验官方发行归档和其中的二进制。下载受限时可把同一份官方归档作为第二个参数。二进制 SHA-256 对应正在运行的 Vultr 官方版。 [Caddy v2.11.7 官方发行](https://github.com/caddyserver/caddy/releases/tag/v2.11.7)
+在已检出的本目录运行下列命令。仅安装通过校验的 `$stage/Caddyfile`，不要直接安装仓库模板。暂存目录含实际配置，验证完成后按本机策略清理。准备脚本只写入临时文件和指定 staging 目录。它核验官方发行归档和其中的二进制。下载受限时可把同一份官方归档作为第二个参数。二进制 SHA-256 对应正在运行的 Vultr 官方版。 [Caddy v2.11.7 官方发行](https://github.com/caddyserver/caddy/releases/tag/v2.11.7)
 
 ```bash
 ingress_dir=$PWD
-stage=$(mktemp -d)
+stage=$(mktemp -d /tmp/mcp-stage.XXXXXXXX) || exit 1
+./render-caddy.sh "${MCP_HOST:?}" "$stage" || exit 1
 ./prepare-caddy.sh "$stage"
 "$stage/caddy" version
 "$stage/caddy" list-modules --skip-standard
 XDG_DATA_HOME="$stage/data" XDG_CONFIG_HOME="$stage/config" \
-    "$stage/caddy" validate --config "$ingress_dir/Caddyfile" --adapter caddyfile
-"$stage/caddy" adapt --config "$ingress_dir/Caddyfile" --adapter caddyfile --pretty > "$stage/adapted.json"
+    "$stage/caddy" validate --config "$stage/Caddyfile" --adapter caddyfile
+"$stage/caddy" adapt --config "$stage/Caddyfile" --adapter caddyfile --pretty > "$stage/adapted.json"
 ```
 
 预期 `caddy version` 为 `v2.11.7`，非标准模块列表为空。适配输出应只有 `:80`、`:443` 两个监听，`:443` 只启用 `h1` 和 `h2`，要求 SNI 与 HTTP Host 一致。公网反代目的地应为表列的五个 MCP 回环端口。适配或校验时可能提示现网文件缩进未格式化。[Caddy 配置校验](https://caddyserver.com/docs/command-line#caddy-validate) · [Caddy 全局选项](https://caddyserver.com/docs/caddyfile/options)
@@ -90,7 +98,7 @@ systemctl is-active headscale-ingress.service > "$backup/active.before" || true
 
     SYSTEMD_UNIT_PATH="$ingress_dir:" systemd-analyze verify headscale-ingress.service
 
-    install -o root -g root -m 0644 Caddyfile /etc/headscale-ingress/Caddyfile.next
+    install -o root -g root -m 0644 "$stage/Caddyfile" /etc/headscale-ingress/Caddyfile.next
     mv -T /etc/headscale-ingress/Caddyfile.next /etc/headscale-ingress/Caddyfile
     for entry in headscale-ingress.service headscale-ingress.service.d/50-public-https.conf; do
         install -o root -g root -m 0644 "$entry" "/etc/systemd/system/$entry.next"
@@ -113,7 +121,7 @@ systemctl kill --kill-whom=main --signal=SIGUSR1 headscale-ingress.service
 在 VPS 仓库目录运行文件核对。监听、PID、`ExecStart`、drop-in、权限和状态目录都应与生效配置一致。正在运行的二进制应与安装件的 SHA-256 相同。
 
 ```bash
-cmp Caddyfile /etc/headscale-ingress/Caddyfile
+cmp "$stage/Caddyfile" /etc/headscale-ingress/Caddyfile
 cmp headscale-ingress.service /etc/systemd/system/headscale-ingress.service
 cmp headscale-ingress.service.d/50-public-https.conf \
     /etc/systemd/system/headscale-ingress.service.d/50-public-https.conf
@@ -126,10 +134,10 @@ systemctl is-active ssh hysteria-server multica-backend
 journalctl -u headscale-ingress.service -n 40 --no-pager
 ```
 
-核对公网 TCP 80 和 443、Hysteria 的 UDP 443 以及表列的后端，确认已退役的 TCP 19080 和 ngrok 本地管理端口 4040 已释放。从外网以普通信任库校验证书。每项服务的两份 OAuth 文档应为 `200`，返回 `mcp.aojiang.online` 上的发行方和 MCP 资源 URL。各 MCP 匿名 POST 应为 `401`，`WWW-Authenticate` 应指向对应资源发现文档。Decision 审阅页及静态资源应返回 `200`，再用获准身份检查项目读取。最后三个未发布路径应为 `404`。
+核对公网 TCP 80 和 443、Hysteria 的 UDP 443 以及表列的后端，确认已退役的 TCP 19080 和 ngrok 本地管理端口 4040 已释放。从外网以普通信任库校验证书。每项服务的两份 OAuth 文档应为 `200`，返回实际域名上的发行方和 MCP 资源 URL。各 MCP 匿名 POST 应为 `401`，`WWW-Authenticate` 应指向对应资源发现文档。Decision 审阅页及静态资源应返回 `200`，再用获准身份检查项目读取。最后三个未发布路径应为 `404`。
 
 ```bash
-origin=https://mcp.aojiang.online
+origin="https://${MCP_HOST:?}"
 for prefix in '' /multica-backend /mailbox /hindsight /decision-service; do
     curl -fsS "$origin/.well-known/oauth-authorization-server$prefix"
     curl -fsS "$origin/.well-known/oauth-protected-resource$prefix/mcp"
@@ -143,7 +151,7 @@ done
 for path in / /mailbox/ui/ /health; do
     curl -sS -o /dev/null -w "$path %{http_code}\n" "$origin$path"
 done
-openssl s_client -servername mcp.aojiang.online -connect mcp.aojiang.online:443 \
+openssl s_client -servername "$MCP_HOST" -connect "$MCP_HOST:443" \
     </dev/null 2>/dev/null | openssl x509 -noout -issuer -subject -dates -fingerprint -sha256
 ```
 

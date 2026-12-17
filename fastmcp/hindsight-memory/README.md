@@ -1,6 +1,6 @@
 # Hindsight Project Memory · VPS 接入
 
-主任务为 [Herdr Issue #13](https://github.com/CF-FE/herdr-4-codexcloud/issues/13)。本服务独立维护在 `ghyghoo8/create-network-sh/fastmcp/hindsight-memory/`；Win 源码和项目 Skill 归 [CF-FE/herdr-4-codexcloud](https://github.com/CF-FE/herdr-4-codexcloud/tree/main/mcp/hindsight-memory)。不跨仓导入、不操作其他 FastMCP 服务，也不复制 Win token、模型或数据库。
+主任务为 [Herdr Issue #13](https://github.com/CF-FE/herdr-4-codexcloud/issues/13)。本服务独立维护在 `create-network-sh/fastmcp/hindsight-memory/`；Win 源码和项目 Skill 归 [CF-FE/herdr-4-codexcloud](https://github.com/CF-FE/herdr-4-codexcloud/tree/main/mcp/hindsight-memory)。不跨仓导入、不操作其他 FastMCP 服务，也不复制 Win token、模型或数据库。
 
 默认路径为 HTTPS MCP `/hindsight/mcp` → 固定 SSH profile → Win stdio MCP → 原 Hindsight。MCP 协议／会话无法使用时，支持的七项操作可沿相同 SSH 身份使用 Win API relay。Cloud 实际没有 MCP 注册入口时可用 HTTPS `/hindsight/api`；其 JSON 输入为 `{ "tool": "recall", "arguments": {"bank_id": "cf-fe-herdr-4-codexcloud", "query": "本任务需要核对的历史决定"} }`。API 输出保持 MCP content、structuredContent、isError，并用 `_meta.hindsight_gateway` 给出原请求及计时。
 

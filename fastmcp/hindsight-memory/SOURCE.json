@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "1.0.0",
-  "implementation_owner": "ghyghoo8/create-network-sh",
+  "implementation_owner": "create-network-sh",
   "task_ref": "https://github.com/CF-FE/herdr-4-codexcloud/issues/13",
   "m1_contract": {
     "repository": "CF-FE/herdr-4-codexcloud",

@@ -12,7 +12,7 @@ http://:80 {
     respond 404
 }
 
-mcp.aojiang.online {
+mcp.example.com {
     route {
         @metadata path /.well-known/oauth-authorization-server/multica-backend /.well-known/openid-configuration/multica-backend /.well-known/oauth-protected-resource/multica-backend/mcp
         reverse_proxy @metadata 127.0.0.1:8770

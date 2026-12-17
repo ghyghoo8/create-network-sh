@@ -33,7 +33,7 @@ class MailboxStoreTests(unittest.TestCase):
             "schema_version": 1,
             "origin_task_id": "origin-1",
             "sender": "dot",
-            "recipient": "mac-work",
+            "recipient": "test-recipient",
             "report_route": "mailbox:dot",
             "target": {"session": "test-session", "pane": "explicit-pane"},
             "content": "只保存，不执行",
@@ -99,16 +99,16 @@ class MailboxStoreTests(unittest.TestCase):
         self.submit()
         self.submit("job-2", dict(self.payload, recipient="another-mac"))
         self.store.request_cancel("job-1", "cancel-1")
-        first = self.store.list_events(limit=1, recipient="mac-work")
+        first = self.store.list_events(limit=1, recipient="test-recipient")
         self.assertEqual(len(first["events"]), 1)
         self.assertTrue(first["has_more"])
         self.assertEqual(first["next_cursor"], first["events"][0]["cursor"])
         second = Store(self.path).list_events(
-            cursor=first["next_cursor"], limit=1, recipient="mac-work")
+            cursor=first["next_cursor"], limit=1, recipient="test-recipient")
         self.assertEqual(second["events"][0]["event_type"], "CANCEL_REQUESTED")
         self.assertGreater(second["next_cursor"], first["next_cursor"])
         self.assertFalse(second["has_more"])
-        empty = self.store.list_events(second["next_cursor"], recipient="mac-work")
+        empty = self.store.list_events(second["next_cursor"], recipient="test-recipient")
         self.assertEqual(empty["events"], [])
         self.assertEqual(empty["next_cursor"], second["next_cursor"])
         self.assertEqual(len(self.store.list_events(recipient="another-mac")["events"]), 1)

@@ -2,12 +2,26 @@
 
 本仓库收录 Vultr 网络入口、Hysteria 2（HY2）代理、FastMCP 服务和 Headscale 的部署与运维资料。
 
+> 文档中的部署域名、主机地址和身份均使用示例值。真实参数保存在仓库外。部署 Caddy 前按[入口手册](ingress/README.md#准备并验证)生成实际配置。
+
+## 提交前脱敏
+
+按[仓库脱敏规范](AGENTS.md)检查变更。提交前从仓库根目录执行以下只读检查，再人工复核暂存差异、截图和附件。检查器只报告路径、行号和类别，发现风险时返回非零状态。
+
+```bash
+python3 scripts/check_redaction.py
+python3 scripts/check_redaction.py --staged
+git diff --cached --check
+```
+
+默认扫描受版本管理的工作树文件以及未被忽略的新文件，`--staged` 检查整个 Git 索引。两者都不检查历史提交或远端副本。扫描覆盖常见地址、URL、凭据格式和个人路径，不能替代人工判断。
+
 ## 按任务查找
 
 | 任务 | 入口 |
 |---|---|
 | HY2 公网直连超时，EasyTier 仍可用 | [2026-12-17 故障复盘与排查命令](ingress/hy2-ipv4-2026-12-17.md) |
-| 部署、验证或恢复 `mcp.aojiang.online` | [Caddy 入口手册](ingress/README.md) · [2026-12-07 生产回执](ingress/production-2026-12-07.md) |
+| 部署、验证或恢复 `mcp.example.com` | [Caddy 入口手册](ingress/README.md) · [2026-12-07 生产回执](ingress/production-2026-12-07.md) |
 | 查找 Hindsight、Gitee 等服务的源码和接入说明 | [FastMCP 服务索引](fastmcp/README.md) |
 | 维护 Dot／本地持久任务信箱 | [唯一维护仓 CF-FE/task-mailbox-mcp](https://github.com/CF-FE/task-mailbox-mcp) · [本仓历史副本与来源](fastmcp/task-mailbox/INTEGRATION.md) |
 | 管理 Headscale、Headplane 和客户端 | [部署状态与版本](headscale/README.md) · [安装与管理教程](headscale/安装与管理教程.md) · [敏感信息检查记录](headscale/fastmcp-security-review.md) |

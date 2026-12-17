@@ -55,7 +55,7 @@ class ProjectBankGrantTests(unittest.IsolatedAsyncioTestCase):
         self.public = 'https://example.invalid/hindsight'
         self.key = 'synthetic-project-grant-key-' * 3
         self.config = {'public_base_url': self.public, 'upstream': {}, 'principals': {
-            'github:ghyghoo8': {'banks': ['cf-fe-herdr-4-codexcloud'],
+            'github:example-user': {'banks': ['cf-fe-herdr-4-codexcloud'],
                                'all_project_banks': True, 'mutations': ['retain']},
             'codex-cloud': {'banks': ['cf-fe-herdr-4-codexcloud'], 'mutations': ['retain']}}}
 
@@ -79,7 +79,7 @@ class ProjectBankGrantTests(unittest.IsolatedAsyncioTestCase):
         service_token = issue(self.key, self.public, 'codex-cloud')
         claims = jwt.decode(service_token, self.key, algorithms=['HS256'],
                             audience=self.public+'/mcp')
-        claims['login'] = 'GHYGHOO8'
+        claims['login'] = 'EXAMPLE-USER'
         github_token = jwt.encode(claims, self.key, algorithm='HS256')
         claims['login'] = 'not-authorized'
         unknown_token = jwt.encode(claims, self.key, algorithm='HS256')
@@ -100,7 +100,7 @@ class ProjectBankGrantTests(unittest.IsolatedAsyncioTestCase):
                                      [('api', 'recall')])
                     self.assertEqual(calls[-1][2]['bank_id'], future_bank)
 
-                    operation = 'c9a0e8a9-3e2b-4d94-88cd-58e5e8380939'
+                    operation = '00000000-0000-4000-8000-000000000002'
                     response = await client.post('/hindsight/api', json={
                         'tool': 'retain', 'arguments': {'bank_id': future_bank,
                             'content': 'Synthetic source-bearing test; never sent to Hindsight.',
@@ -150,7 +150,7 @@ class ProjectBankGrantTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict('os.environ', {'HINDSIGHT_GITHUB_CLIENT_ID': ''}):
             for value in ('true', 'false', 0, 1, None, [], {}):
                 with self.subTest(value=value):
-                    self.config['principals']['github:ghyghoo8']['all_project_banks'] = value
+                    self.config['principals']['github:example-user']['all_project_banks'] = value
                     with self.assertRaises(ValueError):
                         server.build_app(self.config, self.key)
 

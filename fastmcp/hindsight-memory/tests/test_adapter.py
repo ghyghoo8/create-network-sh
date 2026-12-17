@@ -14,7 +14,7 @@ adapter = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(adapter)
 CATALOG = json.loads((ROOT / "catalog.json").read_bytes())
 BANK = "cf-fe-herdr"
-OPERATION = "391becaf-e6ec-407c-9123-df4b49c1ca54"
+OPERATION = "00000000-0000-4000-8000-000000000001"
 
 
 class FakeClock:

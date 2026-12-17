@@ -291,7 +291,7 @@ DERP map 应来自官方公共列表，不应包含此前自建的 `999 / selfho
 
 本地已通过 Shell 语法与帮助、YAML/JSON、静态路由矩阵，以及 helper 的检查/应用/幂等/精确回退隔离测试。末尾 LF 归一化的 3 项回归测试通过。此前本地 Caddy 二进制下载缓慢已中止，未执行不完整资产。
 
-2026-10-29 用户回传的 VPS/Windows 证据：安装脚本完成；新入口本地 `/health` 200、`/mcp` 401；ngrok 切换后原 gateway 进程记录未变；Windows 公网 `/health` 返回 `{"status":"pass"}`，公网 `/mcp` 返回 401；第一台 Windows 经手动审批获得 `100.64.0.1`，客户端状态与 VPS `Connected=online` 一致。该实例首台客户端的注册与在线控制连接已有实际证据；不能外推所有 ngrok 地区、客户端版本或后续重连都已验收。其余客户端、节点间业务、公共 DERP 实际使用，以及原 FastMCP OAuth/工具、Hysteria 回归仍待验证。版本、来源及校验值见 [sources.md](./sources.md)。
+2026-10-29 用户回传的 VPS/Windows 证据：安装脚本完成；新入口本地 `/health` 200、`/mcp` 401；ngrok 切换后原 gateway 进程记录未变；Windows 公网 `/health` 返回 `{"status":"pass"}`，公网 `/mcp` 返回 401；第一台 Windows 经手动审批获得内网地址，客户端状态与 VPS `Connected=online` 一致。该实例首台客户端的注册与在线控制连接已有实际证据；不能外推所有 ngrok 地区、客户端版本或后续重连都已验收。其余客户端、节点间业务、公共 DERP 实际使用，以及原 FastMCP OAuth/工具、Hysteria 回归仍待验证。版本、来源及校验值见 [sources.md](./sources.md)。
 
 ## 12. 可选网页管理：Headplane 私有入口
 
