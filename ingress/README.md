@@ -17,6 +17,8 @@
 
 按各服务自己的部署说明配置公网 OAuth origin 和回调。Multica 使用 `https://mcp.aojiang.online/multica-backend` 作为发行方，MCP URL 为其后的 `/mcp`。站点的其余路径返回 `404`。
 
+公网 HTTPS 和 EasyTier 均可用时，仍需单独验证公网 UDP 443。参见 [HY2 公网 IPv4 直连故障复盘](hy2-ipv4-2026-12-17.md)。
+
 ## 准备并验证
 
 在目标 Linux amd64 主机使用现有 SSH 管理路径，保留独立 SSH 会话。确认 DNS A 记录指向此主机，若部署 IPv6 同时校对 AAAA 和入站规则。更新现有节点时，确认 TCP 80 和 443 由此单元监听。首次部署前确认这两个端口可绑定。
