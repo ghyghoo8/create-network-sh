@@ -22,6 +22,7 @@ git diff --cached --check
 |---|---|
 | HY2 公网直连超时，EasyTier 仍可用 | [2026-12-17 故障复盘与排查命令](ingress/hy2-ipv4-2026-12-17.md) |
 | 部署、验证或恢复 `mcp.example.com` | [Caddy 入口手册](ingress/README.md) · [2026-12-07 生产回执](ingress/production-2026-12-07.md) |
+| 核对 Vultr 到 JP 的应用转发 | [两端监听与排障](ingress/README.md#跨机转发核对) · [Hindsight 升级与回退](fastmcp/hindsight-memory/README.md#升级与回退) |
 | 查找 Hindsight、Gitee 等服务的源码和接入说明 | [FastMCP 服务索引](fastmcp/README.md) |
 | 维护 Dot／本地持久任务信箱 | [唯一维护仓 CF-FE/task-mailbox-mcp](https://github.com/CF-FE/task-mailbox-mcp) · [本仓历史副本与来源](fastmcp/task-mailbox/INTEGRATION.md) |
 | 管理 Headscale、Headplane 和客户端 | [部署状态与版本](headscale/README.md) · [安装与管理教程](headscale/安装与管理教程.md) · [敏感信息检查记录](headscale/fastmcp-security-review.md) |

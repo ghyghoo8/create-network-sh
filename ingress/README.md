@@ -1,6 +1,6 @@
 # Vultr 共享 Caddy 入口
 
-本目录保留公网入口的脱敏模板，`mcp.example.com` 仅为示例。Vultr 的 `headscale-ingress.service` 运行官方 Caddy `v2.11.7` Linux amd64，直接接收公网 HTTPS 并按路径转发至五个回环服务。ngrok 及原 TCP `19080` 入口已经退役。部署历程和验收证据见[生产回执](production-2026-12-07.md)。
+本目录保留公网入口的脱敏模板，`mcp.example.com` 仅为示例。Vultr 的 `headscale-ingress.service` 运行官方 Caddy `v2.11.7` Linux amd64，直接接收公网 HTTPS。模板保留五个回环目的地，实际监听情况见下表。ngrok 及原 TCP `19080` 入口已经退役。部署历程和验收证据见[生产回执](production-2026-12-07.md)。
 
 ## 监听和上游
 
@@ -10,7 +10,7 @@
 | TCP 443 | `mcp.example.com`，HTTP/1.1 和 HTTP/2 |
 | UDP 443 | 既有 Hysteria。Caddy 的公网监听禁用 HTTP/3 |
 | `127.0.0.1:8770` | Multica MCP，上游服务 `multica-backend.service` |
-| `127.0.0.1:8765` | Gitee MCP 使用 `/mcp`、根级 OAuth 和元数据路径 |
+| `127.0.0.1:8765` | Gitee MCP 的历史路由（根级 OAuth、元数据与 `/mcp`）。2026-12-23 未见应用监听，未迁移 |
 | `127.0.0.1:8766` | Task Mailbox MCP 和 OAuth，另有 POST 观测批次和 GET 原批次回执 |
 | `127.0.0.1:8767` | Hindsight MCP 和 OAuth，以及 POST `/hindsight/api` |
 | `127.0.0.1:8768` | Decision 的共享及 G8 专用连接均用 `/decision-service/mcp`。审阅页、静态文件、v1/v2 业务路由及 Hindsight 通知同用此前缀 |
@@ -18,6 +18,33 @@
 按各服务自己的部署说明配置公网 OAuth origin 和回调。Multica 使用 `https://mcp.example.com/multica-backend` 作为发行方，MCP URL 为其后的 `/mcp`。站点的其余路径返回 `404`。
 
 公网 HTTPS 和 EasyTier 均可用时，仍需单独验证公网 UDP 443。参见 [HY2 公网 IPv4 直连故障复盘](hy2-ipv4-2026-12-17.md)。
+
+## 跨机转发核对
+
+2026-12-23 复核。Vultr 的 Caddy 将请求交给本机回环 socket，经 EasyTier 到 JP 私网 socket，再转到 JP 同端口的回环应用。公网域名、OAuth 回调及客户端 MCP 地址沿用原值。私网监听仅允许入口主机访问。真实地址、来源限制、回包规则和两端的 systemd 转发单元在私有运维配置中维护。
+
+| 两端应启用的 socket | 仅在 JP 运行的应用 |
+| --- | --- |
+| `migration-forward@8766.socket` | `task-mailbox.service` |
+| `migration-forward@8767.socket` | [`hindsight-memory.service`](../fastmcp/hindsight-memory/README.md#升级与回退) |
+| `decision-forward.socket` | `decision-service.service`（8768） |
+| `migration-forward@8770.socket` | `multica-backend.service` |
+
+两端分别执行以下只读检查。Vultr 应看到回环 socket，JP 应同时看到私网 socket 和应用回环监听。转发服务按需启动，判断时同时核对 socket 和实际请求。
+
+```bash
+systemctl is-active migration-forward@{8766,8767,8770}.socket decision-forward.socket
+ss -lntp | grep -E ':(8766|8767|8768|8770) '
+curl -fsS http://127.0.0.1:8768/health
+```
+
+仅在 JP 查应用进程。Vultr 上的旧实例应保持停用，避免占用转发端口或写入旧账本。
+
+```bash
+systemctl is-active task-mailbox hindsight-memory decision-service multica-backend
+```
+
+JP 回环失败先查应用单元和依赖。仅 Vultr 回环失败时查两端 socket、转发目的地、EasyTier 路由及双向 ACL。回环正常而外部失败时查 DNS、TLS、Caddy 路由、OAuth 与实际客户端。重建虚拟网卡后核对接口绑定和监控最新采样。备份入口时另存两端转发单元、启用状态和网络规则。恢复 Caddy 后仍须核实这些依赖。
 
 ## 准备并验证
 
@@ -130,15 +157,15 @@ systemctl show headscale-ingress.service -p ActiveState -p MainPID -p ExecStart 
 pid=$(systemctl show -p MainPID --value headscale-ingress.service)
 sha256sum "/proc/$pid/exe" /usr/local/lib/headscale-ingress/caddy
 ss -lntup
-systemctl is-active ssh hysteria-server multica-backend
+systemctl is-active ssh hysteria-server migration-forward@8770.socket
 journalctl -u headscale-ingress.service -n 40 --no-pager
 ```
 
-核对公网 TCP 80 和 443、Hysteria 的 UDP 443 以及表列的后端，确认已退役的 TCP 19080 和 ngrok 本地管理端口 4040 已释放。从外网以普通信任库校验证书。每项服务的两份 OAuth 文档应为 `200`，返回实际域名上的发行方和 MCP 资源 URL。各 MCP 匿名 POST 应为 `401`，`WWW-Authenticate` 应指向对应资源发现文档。Decision 审阅页及静态资源应返回 `200`，再用获准身份检查项目读取。最后三个未发布路径应为 `404`。
+核对公网 TCP 80 和 443、Hysteria 的 UDP 443 以及表列已迁移的后端，确认已退役的 TCP 19080 和 ngrok 本地管理端口 4040 已释放。从外网以普通信任库校验证书。每项服务的两份 OAuth 文档应为 `200`，返回实际域名上的发行方和 MCP 资源 URL。各 MCP 匿名 POST 应为 `401`，`WWW-Authenticate` 应指向对应资源发现文档。Decision 审阅页及静态资源应返回 `200`，再用获准身份检查项目读取。最后三个未发布路径应为 `404`。
 
 ```bash
 origin="https://${MCP_HOST:?}"
-for prefix in '' /multica-backend /mailbox /hindsight /decision-service; do
+for prefix in /multica-backend /mailbox /hindsight /decision-service; do
     curl -fsS "$origin/.well-known/oauth-authorization-server$prefix"
     curl -fsS "$origin/.well-known/oauth-protected-resource$prefix/mcp"
     curl -sS -o /dev/null -D - -w "$prefix/mcp %{http_code}\n" \
